@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>こども かけいぼ</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="かけいぼ">
+<meta name="claude:search" content="子ども向けのおこづかい帳・家計簿アプリ。もらったお金と使ったお金を硬貨やお札の絵をタップして記録し、ブタの貯金箱におさいふの残高が表示される。お手伝いをすると1日1回ずつお手伝い貯金に円がたまり、大人がまとめて渡すとおさいふに移る。きょうだいごとに切り替えられ、月ごとのまとめと記録の一覧を前の月にさかのぼって見られる。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#fff3c4,#1c2045);--card:light-dark(#ffffff,#2a2f5c);--ink:light-dark(#3a2a1a,#fff6e3);--sub:light-dark(#8a6f4e,#c7c2e6);
+--line:light-dark(#f1d98c,#3d437a);--sky:light-dark(#4cc3ff,#2b3b8f);--sun:#ffc928;--pink:#ff8fb8;--red:#ff5a5f;--green:#2fbf71;--soft:light-dark(#fff9e3,#232850)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Zen Maru Gothic","M PLUS Rounded 1c","Hiragino Maru Gothic ProN",sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;touch-action:manipulation}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:4px solid var(--sky);outline-offset:2px}
+input,select{font:inherit;font-size:17px;color:var(--ink);background:var(--soft);border:3px solid var(--line);border-radius:14px;padding:10px 12px;min-height:48px}
+.num{font-family:"M PLUS Rounded 1c",sans-serif;font-weight:800}
+/* header */
+header{background:var(--sky);color:#fff;position:relative;overflow:hidden;padding:14px 16px 18px}
+header .in{max-width:1240px;margin:auto;display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;position:relative;z-index:1}
+header h1{margin:0;font:900 clamp(28px,5vw,40px)/1.05 "Zen Maru Gothic",sans-serif;letter-spacing:.02em;text-shadow:0 3px 0 rgba(0,0,0,.15);flex:1 1 auto}
+header h1 small{display:block;font-size:14px;font-weight:700;opacity:.9;letter-spacing:0}
+.cloud{position:absolute;opacity:.85;animation:drift 38s linear infinite}
+.cloud.c2{animation-duration:55s;animation-delay:-20s;top:46px;opacity:.6}
+@keyframes drift{from{transform:translateX(-200px)}to{transform:translateX(110vw)}}
+.hbtn{background:rgba(255,255,255,.25);border-radius:999px;padding:8px 14px;min-height:44px;font-weight:700;color:#fff}
+.kids{display:flex;gap:10px;flex-wrap:wrap;max-width:1240px;margin:14px auto 0;position:relative;z-index:1}
+.kid{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.25);border-radius:999px;padding:5px 18px 5px 5px;font-weight:900;font-size:20px;color:#fff;min-height:58px;transition:transform .2s}
+.kid svg{width:48px;height:48px}
+.kid[aria-pressed=true]{background:#fff;color:#3a2a1a;transform:scale(1.06);box-shadow:0 5px 0 rgba(0,0,0,.15)}
+main{max-width:1240px;margin:auto;padding:18px 16px 60px;display:grid;gap:18px}
+.card{background:var(--card);border-radius:28px;padding:18px;box-shadow:0 6px 0 var(--line)}
+h2{font:900 24px/1.2 "Zen Maru Gothic",sans-serif;margin:0 0 12px}
+/* hero */
+.hero{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:18px}
+@media(max-width:760px){.hero{grid-template-columns:minmax(0,1fr)}}
+.bank{text-align:center;padding:14px 18px 22px;position:relative;background:linear-gradient(var(--card),var(--soft))}
+.bank .lab{font-weight:900;font-size:22px;color:var(--sub)}
+.bal{font-size:clamp(48px,9vw,76px);line-height:1;color:var(--ink)}
+.bal small{font-size:.45em;margin-left:4px}
+#pig{width:min(340px,80%);height:auto;display:block;margin:4px auto 6px;animation:bob 3.2s ease-in-out infinite;transform-origin:50% 90%}
+@keyframes bob{50%{transform:translateY(-6px) rotate(-1.5deg)}}
+.wiggle{animation:wig .6s ease!important}
+@keyframes wig{20%{transform:rotate(-7deg) scale(1.06)}45%{transform:rotate(6deg) scale(1.08)}70%{transform:rotate(-3deg)}100%{transform:none}}
+.side{display:grid;gap:18px;align-content:start}
+.acts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.act{border-radius:26px;padding:14px 6px 12px;display:grid;justify-items:center;gap:4px;font-weight:900;font-size:clamp(17px,2.4vw,22px);color:#fff;box-shadow:0 7px 0 rgba(0,0,0,.18);transition:transform .12s}
+.act:active{transform:translateY(5px);box-shadow:0 2px 0 rgba(0,0,0,.18)}
+.act svg{width:clamp(52px,9vw,76px);height:auto;background:rgba(255,255,255,.9);border-radius:50%;padding:8px}
+.a-in{background:var(--green)}.a-out{background:var(--red)}.a-help{background:#ffa726}
+/* points */
+.pts{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center}
+.jar{width:120px;height:140px;position:relative}
+.jar .glass{position:absolute;inset:16px 6px 0;border:5px solid #9ad7f5;border-radius:18px 18px 30px 30px;background:rgba(173,226,255,.18);display:flex;flex-wrap:wrap-reverse;align-content:flex-start;justify-content:center;padding:6px;gap:1px;overflow:hidden}
+.jar .lid{position:absolute;left:14px;right:14px;top:4px;height:16px;background:#ff8fb8;border-radius:8px;border:4px solid #e66a98}
+.jar .glass svg{width:18px;height:18px}
+.pnum{font-size:44px;line-height:1;color:#ef8f00}
+.pnum small{font-size:18px;margin-left:4px;color:var(--sub);font-family:"Zen Maru Gothic"}
+.prog{height:16px;background:var(--soft);border-radius:99px;border:3px solid var(--line);overflow:hidden;margin:8px 0 4px}
+.prog i{display:block;height:100%;background:var(--sun);border-radius:99px;transition:width .6s}
+.hint{font-size:15px;color:var(--sub);font-weight:700;margin:0}
+.ex{margin-top:8px;background:var(--sun);color:#3a2a1a;font-weight:900;border-radius:999px;padding:10px 18px;min-height:48px;box-shadow:0 5px 0 #d79c00;animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.05)}}
+/* month */
+.bars{display:grid;gap:10px}
+.bar{display:grid;grid-template-columns:8.4em minmax(0,1fr) auto;gap:10px;align-items:center;font-weight:700}
+.bar>span:first-child{display:flex;align-items:center;white-space:nowrap}
+.bar>span:last-child{white-space:nowrap}
+.bar .t{height:26px;background:var(--soft);border-radius:99px;overflow:hidden}
+.bar .t i{display:block;height:100%;border-radius:99px;transition:width .8s}
+.bar svg{width:30px;height:30px;vertical-align:middle;margin-right:4px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}}
+.mnav{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px;padding:12px}
+.mbtn{background:var(--sky);color:#fff;border-radius:999px;padding:10px 16px;font-weight:900;min-height:48px;white-space:nowrap}
+.mbtn:disabled{opacity:.3}
+.mcur{text-align:center;display:grid;justify-items:center;gap:2px}
+.mcur .num{font-size:clamp(26px,5vw,36px);line-height:1.1}
+.mcur small{font-weight:700;color:var(--sub)}
+.mnow{font-size:14px;font-weight:700;color:var(--sky);text-decoration:underline;min-height:32px}
+@media(max-width:480px){.mbtn{padding:10px 12px;font-size:15px}}
+.empty{color:var(--sub);font-weight:700;text-align:center;padding:16px}
+/* history */
+.day{font-weight:900;color:var(--sub);margin:14px 0 6px;font-size:16px}
+.day:first-child{margin-top:0}
+.item{display:flex;align-items:center;gap:12px;padding:8px 10px;border-radius:18px;background:var(--soft);margin-bottom:6px;width:100%;text-align:start;min-height:56px}
+.item.open{outline:4px solid var(--red);outline-offset:-4px}
+.fixbtn{flex:none;background:var(--card);color:var(--red);border:3px solid var(--red);border-radius:999px;padding:6px 16px;font-weight:900;font-size:16px;min-height:44px;box-shadow:0 3px 0 rgba(255,90,95,.35)}
+.fixbtn:active{transform:translateY(3px);box-shadow:none}
+.fixbtn[aria-expanded=true]{background:var(--red);color:#fff}
+.delask{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:8px;margin:-2px 0 10px;padding:8px 10px;border-radius:16px;background:light-dark(#ffe3e3,#4a2f4f);font-weight:900}
+.delask span{flex:1 1 10em}
+.delask .no{background:var(--card);border-radius:12px;padding:6px 14px;min-height:44px;font-weight:700}
+.chore{position:relative}
+.chore:disabled{cursor:default;background:light-dark(#e9f8ee,#26414a);box-shadow:none}
+.chore:disabled svg{opacity:.45}
+.chore .stamp{position:absolute;top:30px;left:50%;transform:translateX(-50%) rotate(-12deg);border:4px solid var(--red);color:var(--red);border-radius:12px;padding:0 8px;font-size:20px;background:rgba(255,255,255,.85);animation:stamp .4s cubic-bezier(.2,1.6,.4,1)}
+@keyframes stamp{from{transform:translateX(-50%) rotate(-12deg) scale(2.2);opacity:0}}
+.chore .tmr{color:var(--green);font-size:14px}
+.alldone{text-align:center;background:light-dark(#e9f8ee,#26414a);border-radius:22px;padding:14px;margin-bottom:14px;font-weight:900;font-size:20px}
+.alldone svg{width:60px;height:60px;display:block;margin:0 auto 4px}
+.item svg{width:40px;height:40px;flex:none}
+.item .nm{flex:1;font-weight:700}
+.item .am{font-size:20px}
+.plus{color:var(--green)}.minus{color:var(--red)}.star{color:#ef8f00}
+.del{background:var(--red);color:#fff;border-radius:12px;padding:6px 10px;font-size:14px;font-weight:700;min-height:40px}
+.more{display:block;margin:10px auto 0;background:var(--soft);border-radius:999px;padding:10px 22px;font-weight:700;min-height:44px}
+/* sheet */
+.ov{position:fixed;inset:0;background:rgba(30,20,10,.45);display:grid;place-items:end center;z-index:50;padding:12px;overflow-y:auto}
+.ov[hidden]{display:none}
+.sh{background:var(--card);width:min(760px,100%);border-radius:30px;padding:20px 18px 22px;position:relative;animation:up .35s cubic-bezier(.2,1.4,.4,1);margin:auto 0 0}
+@media(min-width:700px){.ov{place-items:center}.sh{margin:auto}}
+@keyframes up{from{transform:translateY(80px);opacity:0}}
+.x{position:absolute;right:12px;top:12px;width:48px;height:48px;border-radius:50%;background:var(--soft);font-size:26px;font-weight:900;line-height:1}
+.sh h2{font-size:30px;padding-right:50px}
+.q{font-weight:900;font-size:20px;margin:14px 0 8px}
+.cats{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px}
+.cat{background:var(--soft);border:4px solid transparent;border-radius:20px;padding:8px 4px;display:grid;justify-items:center;font-weight:700;font-size:15px;min-height:96px}
+.cat svg{width:50px;height:50px}
+.cat[aria-pressed=true]{border-color:var(--sun);background:light-dark(#fff1b8,#3b3f6e);transform:scale(1.04)}
+.total{text-align:center;font-size:56px;line-height:1.1}
+.total small{font-size:24px}
+.tray{min-height:44px;display:flex;flex-wrap:wrap;justify-content:center;gap:4px;margin:4px 0 10px}
+.tray svg{height:34px;width:auto;animation:pop .3s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{from{transform:scale(0) rotate(-40deg)}}
+.coins{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+.coin{padding:2px;border-radius:50%;transition:transform .1s}
+.coin:active{transform:scale(.88)}
+.coin svg{height:72px;width:auto;display:block;filter:drop-shadow(0 4px 0 rgba(0,0,0,.18))}
+.coin.billb{border-radius:10px}
+.coin.billb svg{height:72px}
+.row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+.sbtn{background:var(--soft);border-radius:999px;padding:10px 18px;font-weight:700;min-height:48px}
+.go{display:block;width:100%;margin-top:16px;border-radius:999px;padding:16px;font-size:26px;font-weight:900;color:#fff;box-shadow:0 7px 0 rgba(0,0,0,.18)}
+.go:disabled{opacity:.4;box-shadow:none}
+.warn{color:var(--red);font-weight:900;text-align:center;min-height:1.5em;margin:6px 0 0;font-size:19px}
+.startbtn{margin-top:12px;background:var(--pink);color:#fff;font-weight:900;font-size:20px;border-radius:999px;padding:12px 22px;min-height:56px;box-shadow:0 6px 0 #e66a98;display:inline-flex;align-items:center;gap:8px;animation:pulse 1.8s ease-in-out infinite}
+.startbtn svg{width:34px;height:34px;background:#fff;border-radius:50%;padding:3px}
+.startbtn:active{transform:translateY(4px);box-shadow:none}
+.stepper{display:grid;grid-template-columns:90px minmax(0,1fr) 90px;align-items:center;gap:10px;max-width:440px;margin:0 auto}
+.stepper .key:disabled{opacity:.3}
+.modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:4px 0 12px}
+.mode{border-radius:20px;padding:12px 8px;font-weight:900;font-size:19px;background:var(--soft);border:4px solid var(--line);display:flex;align-items:center;justify-content:center;gap:8px;min-height:64px}
+.mode svg{width:36px;height:36px;flex:none}
+.mode .k123{font:800 22px "M PLUS Rounded 1c";background:#fff;color:#3a2a1a;border:3px solid #3a2a1a;border-radius:10px;padding:0 6px;line-height:1.3}
+.mode[aria-pressed=true]{background:var(--sun);border-color:#e0a000;color:#3a2a1a;box-shadow:0 5px 0 #d79c00}
+.keys{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;max-width:420px;margin:0 auto}
+.key{background:var(--card);border:4px solid var(--line);border-radius:20px;min-height:66px;font:800 32px "M PLUS Rounded 1c",sans-serif;box-shadow:0 5px 0 var(--line);transition:transform .08s}
+.key:active{transform:translateY(4px);box-shadow:none}
+.key.fn{font:900 19px "Zen Maru Gothic",sans-serif;background:var(--soft)}
+.movebtn{margin-top:10px;background:var(--green);color:#fff;font-weight:900;font-size:19px;border-radius:999px;padding:12px 20px;min-height:52px;box-shadow:0 6px 0 #1f8a50;display:inline-flex;align-items:center;gap:8px;animation:pulse 1.8s ease-in-out infinite}
+.movebtn svg{width:30px;height:30px}
+.movebtn:active{transform:translateY(4px);box-shadow:none}
+.mv{display:flex;align-items:center;justify-content:center;gap:14px;margin:14px 0}
+.mv svg{width:90px;height:auto}
+.mv .arw{font-size:44px;font-weight:900;color:var(--green)}
+.chores{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px}
+.chore{background:var(--soft);border-radius:24px;padding:12px 8px;display:grid;justify-items:center;gap:4px;font-weight:900;font-size:17px;border:4px solid transparent;box-shadow:0 5px 0 var(--line)}
+.chore svg{width:70px;height:70px}
+.chore .pp{color:#ef8f00;font-size:16px}
+.chore[aria-pressed=true]{border-color:var(--sun)}
+.ask{margin-top:14px;text-align:center;background:light-dark(#fff1b8,#3b3f6e);border-radius:22px;padding:14px}
+.ask p{font-weight:900;font-size:22px;margin:0 0 10px}
+/* fx */
+#fx{position:fixed;inset:0;pointer-events:none;z-index:80}
+.fly{position:fixed;left:0;top:0;width:54px;will-change:transform}
+.fly svg{width:100%;height:auto}
+#praise{position:fixed;left:50%;top:40%;z-index:90;pointer-events:none;font:900 clamp(44px,10vw,90px)/1 "Zen Maru Gothic",sans-serif;color:#ff8a00;-webkit-text-stroke:3px #fff;paint-order:stroke;text-shadow:0 6px 0 rgba(0,0,0,.15);opacity:0;transform:translate(-50%,-50%);white-space:nowrap}
+#praise.on{animation:praise 1.6s ease forwards}
+@keyframes praise{0%{opacity:0;transform:translate(-50%,-50%) scale(.2)}20%{opacity:1;transform:translate(-50%,-50%) scale(1.15)}35%{transform:translate(-50%,-50%) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-80%) scale(1)}}
+#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#3a2a1a;color:#fff;border-radius:999px;padding:10px 20px;font-weight:700;z-index:95;opacity:0;transition:opacity .3s;pointer-events:none;display:flex;align-items:center;gap:12px;max-width:calc(100% - 24px)}
+#toast.on{opacity:1}#toast.on.act{pointer-events:auto}
+#toast button{background:var(--sun);color:#3a2a1a;border-radius:999px;padding:6px 14px;font-weight:900;min-height:40px}
+/* parent */
+.pa h3{margin:18px 0 8px;font-size:20px}
+.prow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px;background:var(--soft);border-radius:16px;margin-bottom:8px}
+.prow svg{width:44px;height:44px}
+.prow .grow{flex:1 1 140px}
+.pbtn{background:var(--sky);color:#fff;border-radius:12px;padding:8px 14px;font-weight:700;min-height:44px}
+.pbtn.red{background:var(--red)}
+.pick{display:flex;flex-wrap:wrap;gap:6px}
+.pick button{border:4px solid transparent;border-radius:16px;padding:2px;min-width:48px;min-height:48px}
+.pick button[aria-pressed=true]{border-color:var(--sun)}
+.pick svg{width:46px;height:46px;display:block}
+.sw{width:40px;height:40px;border-radius:50%;display:block}
+.note{font-size:14px;color:var(--sub);margin:6px 0 0}
+.loading{text-align:center;padding:60px 16px;font-weight:900;font-size:22px}
+.loading svg{width:160px;animation:bob 1s ease-in-out infinite}
+.welcome{text-align:center;padding:30px 18px}
+.welcome svg{width:200px}
+.foot{font-size:13px;color:var(--sub);text-align:center}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+<svg class="cloud" style="top:8px" width="120" height="50" viewBox="0 0 120 50"><path d="M20 45a16 16 0 0 1 4-31 22 22 0 0 1 40-6 18 18 0 0 1 32 10 14 14 0 0 1 4 27z" fill="#fff"/></svg>
+<svg class="cloud c2" width="90" height="40" viewBox="0 0 120 50"><path d="M20 45a16 16 0 0 1 4-31 22 22 0 0 1 40-6 18 18 0 0 1 32 10 14 14 0 0 1 4 27z" fill="#fff"/></svg>
+<div class="in">
+<h1>こども かけいぼ<small>お金と おてつだいの きろく</small></h1>
+<button class="hbtn" id="mute" aria-label="おと">おと：オン</button>
+<button class="hbtn" id="adultBtn">おとな</button>
+</div>
+<div class="kids" id="kids"></div>
+</header>
+<main id="app"><div class="loading">よみこみちゅう…</div></main>
+<div class="ov" id="ov" hidden><div class="sh" id="sh" role="dialog" aria-modal="true"></div></div>
+<div id="fx"></div>
+<div id="praise"></div>
+<div id="toast" role="status"></div>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>Math.round(n).toLocaleString('ja-JP');
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const INK='#3a2a1a';
+const S=`stroke="${INK}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"`;
+const STAR='M32 6l7.6 16.4 17.9 2-13.3 12.2 3.7 17.7L32 45.4 16.1 54.3l3.7-17.7L6.5 24.4l17.9-2z';
+const ICON={
+start:`<path d="M10 26h44v26a4 4 0 0 1-4 4H14a4 4 0 0 1-4-4z" fill="#ff8fb8" ${S}/><path d="M20 26a12 10 0 0 1 24 0" fill="none" ${S}/><circle cx="26" cy="18" r="4" fill="#ffd166" ${S}/><circle cx="38" cy="18" r="4" fill="#ffd166" ${S}/><circle cx="32" cy="41" r="7" fill="#ffd166" ${S}/>`,
+kodukai:`<rect x="8" y="16" width="48" height="34" rx="5" fill="#ffd166" ${S}/><path d="M8 20l24 16 24-16" fill="none" ${S}/><circle cx="46" cy="46" r="9" fill="#f4b942" ${S}/>`,
+otoshidama:`<path d="M16 16h32v36a4 4 0 0 1-4 4H20a4 4 0 0 1-4-4z" fill="#ff6b6b" ${S}/><path d="M16 26h32" fill="none" ${S}/><circle cx="32" cy="26" r="5" fill="#ffd166" ${S}/><path d="M26 40h12M26 47h12" stroke="#fff" stroke-width="3" stroke-linecap="round"/>`,
+gohoubi:`<rect x="10" y="28" width="44" height="28" rx="3" fill="#4cc3ff" ${S}/><rect x="8" y="20" width="48" height="10" rx="3" fill="#8fdcff" ${S}/><path d="M32 20v36" ${S}/><path d="M32 20c-6-10-16-8-12-2s12 2 12 2c6-10 16-8 12-2s-12 2-12 2" fill="#ff8fb8" ${S}/>`,
+in_etc:`<path d="${STAR}" fill="#ffd166" ${S}/>`,
+okashi:`<ellipse cx="32" cy="32" rx="13" ry="11" fill="#ff8fb8" ${S}/><path d="M19 32L8 23v18zM45 32l11-9v18z" fill="#ffd166" ${S}/><path d="M28 23q5 9 0 18M36 23q5 9 0 18" fill="none" stroke="#fff" stroke-width="3"/>`,
+omocha:`<path d="M6 44v-9l9-3 6-10h19l8 10 10 3v9z" fill="#ff6b6b" ${S}/><path d="M24 25h7v7H19zM35 25h4l5 7h-9z" fill="#bdeaff" stroke="${INK}" stroke-width="2"/><circle cx="19" cy="45" r="6" fill="#555" ${S}/><circle cx="45" cy="45" r="6" fill="#555" ${S}/>`,
+hon:`<path d="M32 18c-8-5-16-5-24-3v34c8-2 16-2 24 3 8-5 16-5 24-3V15c-8-2-16-2-24 3z" fill="#7ed957" ${S}/><path d="M32 18v34" ${S}/><path d="M14 25h12M14 32h12M38 25h12M38 32h12" stroke="#fff" stroke-width="3" stroke-linecap="round"/>`,
+nomimono:`<rect x="18" y="18" width="28" height="38" rx="3" fill="#ffb03b" ${S}/><path d="M38 18l4-12 6 2" fill="none" ${S}/><circle cx="32" cy="40" r="8" fill="#ff6b6b" ${S}/><path d="M31 32l3-3" ${S}/>`,
+gacha:`<path d="M12 32a20 20 0 0 1 40 0z" fill="#b58cff" ${S}/><path d="M12 32a20 20 0 0 0 40 0z" fill="#fff" ${S}/><circle cx="32" cy="32" r="5" fill="#ffd166" ${S}/>`,
+out_etc:`<path d="M12 24h40l-4 32H16z" fill="#4cc3ff" ${S}/><path d="M24 28v-8a8 8 0 0 1 16 0v8" fill="none" ${S}/>`,
+sara:`<ellipse cx="32" cy="40" rx="26" ry="12" fill="#fff" ${S}/><ellipse cx="32" cy="38" rx="14" ry="6" fill="#bdeaff" ${S}/><circle cx="46" cy="16" r="6" fill="#bdeaff" ${S}/><circle cx="34" cy="12" r="4" fill="#bdeaff" ${S}/><circle cx="22" cy="18" r="3" fill="#bdeaff" ${S}/>`,
+fuku:`<path d="M22 10L8 18l6 12 6-3v27h24V27l6 3 6-12-14-8c-2 5-6 7-10 7s-8-2-10-7z" fill="#7ed957" ${S}/>`,
+katazuke:`<rect x="8" y="36" width="20" height="20" rx="3" fill="#ff6b6b" ${S}/><rect x="34" y="36" width="20" height="20" rx="3" fill="#4cc3ff" ${S}/><rect x="21" y="12" width="20" height="20" rx="3" fill="#ffd166" ${S}/>`,
+kutsu:`<path d="M8 24h14l4 9 18 6c6 2 12 6 12 13H8z" fill="#ff8fb8" ${S}/><path d="M8 52h48" ${S}/><path d="M25 38l5-3M32 40l5-3" ${S}/>`,
+gomi:`<path d="M14 22h36l-4 34H18z" fill="#7ed957" ${S}/><path d="M10 22h44M26 22v-6h12v6" fill="none" ${S}/><path d="M26 30v18M38 30v18" ${S}/>`,
+furo:`<path d="M6 32h52v8a14 14 0 0 1-14 14H20A14 14 0 0 1 6 40z" fill="#4cc3ff" ${S}/><circle cx="20" cy="24" r="6" fill="#fff" ${S}/><circle cx="32" cy="20" r="8" fill="#fff" ${S}/><circle cx="45" cy="25" r="5" fill="#fff" ${S}/><path d="M16 54l-3 6M48 54l3 6" ${S}/>`,
+hana:`<path d="M32 58V30" ${S}/><path d="M32 44c-8 0-12-6-12-6s6-4 12 2" fill="#7ed957" ${S}/><circle cx="32" cy="22" r="7" fill="#ffd166" ${S}/><g fill="#ff8fb8" ${S}><circle cx="32" cy="10" r="6"/><circle cx="44" cy="22" r="6"/><circle cx="32" cy="34" r="6"/><circle cx="20" cy="22" r="6"/></g><circle cx="32" cy="22" r="6" fill="#ffd166" ${S}/>`,
+star:`<path d="${STAR}" fill="#ffc928" ${S}/>`,
+kaeru:`<circle cx="32" cy="34" r="22" fill="#f4b942" ${S}/><path d="M32 20l4 8.5 9.3 1-7 6.4 2 9.2L32 40.5l-8.3 4.6 2-9.2-7-6.4 9.3-1z" fill="#fff" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/>`
+};
+const ic=(k,cls='')=>`<svg viewBox="0 0 64 64" class="${cls}" aria-hidden="true">${ICON[k]||ICON.star}</svg>`;
+const IN_CATS=[['kodukai','おこづかい'],['otoshidama','おとしだま'],['gohoubi','ごほうび'],['in_etc','そのほか']];
+const OUT_CATS=[['okashi','おかし'],['omocha','おもちゃ'],['hon','本'],['nomimono','のみもの'],['gacha','ガチャ'],['out_etc','そのほか']];
+const CHORE_ICONS=['sara','fuku','katazuke','kutsu','gomi','furo','hana','star'];
+const DEFAULT_CHORES=[{id:'c1',name:'おさら はこび',icon:'sara',yen:5,order:1},{id:'c2',name:'せんたくもの たたみ',icon:'fuku',yen:10,order:2},{id:'c3',name:'おもちゃ かたづけ',icon:'katazuke',yen:5,order:3},{id:'c4',name:'くつ ならべ',icon:'kutsu',yen:5,order:4},{id:'c5',name:'ごみすて',icon:'gomi',yen:10,order:5},{id:'c6',name:'おふろ そうじ',icon:'furo',yen:20,order:6}];
+const catLabel=(k)=>k==='start'?'さいしょの お金':([...IN_CATS,...OUT_CATS].find(c=>c[0]===k)||[,'そのほか'])[1];
+/* coins */
+const COINS={1:['#eceff2','#98a1ab'],5:['#f2cf6b','#b08a26'],10:['#d98a55','#975330'],50:['#eceff2','#8f99a4'],100:['#e3e6ea','#8f99a4'],500:['#f4cf5e','#ae861c']};
+function coin(v){
+ if(v===1000)return `<svg viewBox="0 0 120 64" aria-hidden="true"><rect x="3" y="3" width="114" height="58" rx="7" fill="#a6dcc6" stroke="#3a7a63" stroke-width="3"/><rect x="10" y="10" width="100" height="44" rx="4" fill="none" stroke="#3a7a63" stroke-width="1.5" stroke-dasharray="3 3"/><circle cx="88" cy="32" r="15" fill="#d5f1e4" stroke="#3a7a63" stroke-width="2"/><text x="42" y="42" text-anchor="middle" font-family="M PLUS Rounded 1c" font-weight="800" font-size="26" fill="#245c48">1000</text></svg>`;
+ const [f,s]=COINS[v],hole=v===5||v===50;
+ return `<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29" fill="${f}" stroke="${s}" stroke-width="3"/><circle cx="32" cy="32" r="23" fill="none" stroke="${s}" stroke-width="1.5" stroke-dasharray="2 3"/>${hole?`<circle cx="32" cy="32" r="7" fill="var(--card)" stroke="${s}" stroke-width="2"/><text x="32" y="55" text-anchor="middle" font-family="M PLUS Rounded 1c" font-weight="800" font-size="13" fill="${s}">${v}</text>`:`<text x="32" y="${v>99?40:42}" text-anchor="middle" font-family="M PLUS Rounded 1c" font-weight="800" font-size="${v>99?21:26}" fill="${s}">${v}</text>`}</svg>`;
+}
+const COIN_VALUES=[1,5,10,50,100,500,1000];
+const ANIMALS=[['kuma','くま'],['usagi','うさぎ'],['neko','ねこ'],['pen','ぺんぎん']];
+const COLORS=['#ff8fb8','#4cc3ff','#ffb03b','#7ed957','#b58cff','#ff6b6b'];
+function face(a,c){
+ c=/^#[0-9a-f]{6}$/i.test(c)?c:'#ffb03b';
+ let ears='',extra='',head=c,mask='';
+ if(a==='kuma')ears=`<circle cx="14" cy="16" r="10" fill="${c}" ${S}/><circle cx="50" cy="16" r="10" fill="${c}" ${S}/>`,extra=`<ellipse cx="32" cy="45" rx="9" ry="7" fill="#fff4dc" ${S}/><ellipse cx="32" cy="42" rx="3.5" ry="2.5" fill="${INK}"/>`;
+ else if(a==='usagi')ears=`<ellipse cx="22" cy="12" rx="6" ry="15" fill="${c}" ${S}/><ellipse cx="42" cy="12" rx="6" ry="15" fill="${c}" ${S}/><ellipse cx="22" cy="13" rx="2.5" ry="9" fill="#fff" opacity=".7"/><ellipse cx="42" cy="13" rx="2.5" ry="9" fill="#fff" opacity=".7"/>`,extra=`<path d="M29 43q3 3 6 0" fill="none" stroke="${INK}" stroke-width="2.5" stroke-linecap="round"/>`;
+ else if(a==='neko')ears=`<path d="M10 28L13 5l17 12z" fill="${c}" ${S}/><path d="M54 28L51 5 34 17z" fill="${c}" ${S}/>`,extra=`<path d="M8 40l10 1M8 46l10-2M56 40l-10 1M56 46l-10-2" stroke="${INK}" stroke-width="2" stroke-linecap="round"/><path d="M28 44q2 3 4 0q2 3 4 0" fill="none" stroke="${INK}" stroke-width="2.5" stroke-linecap="round"/>`;
+ else {head='#3d4466';mask=`<ellipse cx="32" cy="40" rx="17" ry="15" fill="#fff"/>`;extra=`<path d="M27 44l5 5 5-5z" fill="${c}" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/>`}
+ return `<svg viewBox="0 0 64 64" aria-hidden="true">${ears}<circle cx="32" cy="36" r="24" fill="${head}" ${S}/>${mask}<circle cx="24" cy="35" r="3.2" fill="${INK}"/><circle cx="40" cy="35" r="3.2" fill="${INK}"/><circle cx="25" cy="34" r="1" fill="#fff"/><circle cx="41" cy="34" r="1" fill="#fff"/><circle cx="17" cy="43" r="4" fill="#ff5a5f" opacity=".4"/><circle cx="47" cy="43" r="4" fill="#ff5a5f" opacity=".4"/>${extra}</svg>`;
+}
+const PIG=`<svg id="pig" viewBox="0 0 220 170" aria-hidden="true"><ellipse cx="112" cy="160" rx="80" ry="8" fill="rgba(0,0,0,.1)"/><path d="M190 92c14-2 20 10 12 16s-14-6-4-10" fill="none" stroke="#e66a98" stroke-width="5" stroke-linecap="round"/><rect x="58" y="120" width="22" height="34" rx="9" fill="#ff8fb8" ${S}/><rect x="140" y="120" width="22" height="34" rx="9" fill="#ff8fb8" ${S}/><ellipse cx="112" cy="96" rx="84" ry="58" fill="#ffa9cb" ${S}/><path d="M48 50L56 18l28 22z" fill="#ff8fb8" ${S}/><path d="M60 42l2-12 9 8z" fill="#ffd2e3"/><path d="M136 40l26-22 4 32z" fill="#ff8fb8" ${S}/><rect x="92" y="34" width="44" height="9" rx="4.5" fill="#7a3a55"/><ellipse cx="34" cy="100" rx="20" ry="16" fill="#ff8fb8" ${S}/><ellipse cx="28" cy="100" rx="3.5" ry="5" fill="#7a3a55"/><ellipse cx="40" cy="100" rx="3.5" ry="5" fill="#7a3a55"/><circle cx="62" cy="76" r="6" fill="${INK}"/><circle cx="64" cy="74" r="2" fill="#fff"/><ellipse cx="66" cy="96" rx="9" ry="6" fill="#ff5a5f" opacity=".35"/><path d="M150 70q14-8 26 6" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".6"/></svg>`;
+const starSm=`<svg viewBox="0 0 64 64"><path d="${STAR}" fill="#ffc928" stroke="#e0a000" stroke-width="3" stroke-linejoin="round"/></svg>`;
+
+/* state */
+const state={kid:null,sheet:null,histN:20,parent:false,muted:false,mo:0};
+try{state.kid=localStorage.getItem('kk-kid');state.muted=localStorage.getItem('kk-mute')==='1'}catch{}
+const store={kids:[],entries:[],chores:[],choresLive:false,settings:{unitPts:10,unitYen:100},ready:false,err:false};
+let DB=null,MODE='loading';
+const shown={};
+
+/* storage */
+const LK='kodomo-kakeibo-v1';
+function loadLocal(){
+ let d=null;try{d=JSON.parse(localStorage.getItem(LK)||'null')}catch{}
+ if(!d)d={kids:{},entries:{},chores:Object.fromEntries(DEFAULT_CHORES.map(c=>[c.id,c])),settings:{}};
+ store._l=d;syncLocal();
+}
+function syncLocal(){
+ const d=store._l;
+ store.kids=Object.values(d.kids).sort((a,b)=>(a.order||0)-(b.order||0));
+ store.entries=Object.values(d.entries);
+ store.chores=Object.values(d.chores).sort((a,b)=>(a.order||0)-(b.order||0));store.choresLive=true;
+ store.settings={...store.settings,...d.settings};store.ready=true;
+}
+function saveLocal(){try{localStorage.setItem(LK,JSON.stringify(store._l))}catch{toast('この たんまつに ほぞん できなかったよ')}}
+async function put(col,obj){
+ if(MODE==='db'){try{await DB.doc(col+'/'+obj.id).set(obj)}catch(e){toast('ほぞん できなかったよ');throw e}}
+ else{if(col==='settings')store._l.settings=obj;else store._l[col][obj.id]=obj;saveLocal();syncLocal();render()}
+}
+async function del(col,id){
+ if(MODE==='db'){try{await DB.doc(col+'/'+id).delete()}catch(e){toast('けせなかったよ')}}
+ else{delete store._l[col][id];saveLocal();syncLocal();render()}
+}
+const snapRows=s=>s.docs.map(d=>({...d.data(),id:d.data().id||d.id}));
+function subscribe(){
+ let got=0;const timer=setTimeout(()=>{if(!got){store.err=true;render()}},10000);
+ const ok=()=>{got=1;clearTimeout(timer)};
+ const fail=()=>{ok();store.err=true;render()};
+ let have={k:0,e:0};
+ DB.collection('kids').onSnapshot(s=>{ok();store.kids=snapRows(s).sort((a,b)=>(a.order||0)-(b.order||0));have.k=1;store.ready=have.k&&have.e;render()},fail);
+ DB.collection('entries').onSnapshot(s=>{ok();store.entries=snapRows(s);have.e=1;store.ready=have.k&&have.e;render()},fail);
+ DB.collection('chores').onSnapshot(s=>{store.chores=snapRows(s).sort((a,b)=>(a.order||0)-(b.order||0));store.choresLive=s.docs.length>0||!s.metadata?.fromCache;render()},()=>{});
+ DB.doc('settings/main').onSnapshot(s=>{if(s.exists){store.settings={...store.settings,...s.data()};render()}},()=>{});
+}
+const chores=()=>store.chores.length?store.chores:DEFAULT_CHORES;
+async function materializeChores(){if(!store.chores.length&&store.choresLive)for(const c of DEFAULT_CHORES)await put('chores',c)}
+
+/* calc */
+const cYen=c=>Math.max(1,Math.floor(+(c.yen??c.pts))||5);
+const eYen=e=>+(e.yen??e.pts)||0;
+function sums(k){let bal=0,pts=0;for(const e of store.entries){if(e.kid!==k)continue;if(e.type==='in')bal+=+e.amount||0;else if(e.type==='out')bal-=+e.amount||0;else if(e.type==='pt')pts+=eYen(e);else if(e.type==='pay'||e.type==='ex'){pts-=+e.amount||0;bal+=+e.amount||0}}return{bal,pts}}
+const dkey=ts=>{const d=new Date(ts);return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
+const WD='日月火水木金土';
+const dlabel=ts=>{const d=new Date(ts),t=new Date();if(dkey(ts)===dkey(t))return '今日';const y=new Date(t);y.setDate(t.getDate()-1);if(dkey(ts)===dkey(y))return 'きのう';return `${d.getMonth()+1}月${d.getDate()}日（${WD[d.getDay()]}）`};
+
+/* sound */
+let AC=null;
+function tone(fr,step=.08,len=.18,type='sine'){
+ if(state.muted)return;
+ try{AC||=new (window.AudioContext||window.webkitAudioContext)();const t0=AC.currentTime;
+ fr.forEach((f,i)=>{const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0,t0+i*step);g.gain.linearRampToValueAtTime(.18,t0+i*step+.01);g.gain.exponentialRampToValueAtTime(.001,t0+i*step+len);o.connect(g).connect(AC.destination);o.start(t0+i*step);o.stop(t0+i*step+len+.05)})}catch{}
+}
+const sCoin=()=>tone([1568,2093],.07,.22,'triangle');
+const sTap=()=>tone([880],.05,.08,'triangle');
+const sStar=()=>tone([784,988,1175,1568,2093],.09,.3,'triangle');
+const sOut=()=>tone([700,520],.09,.18,'triangle');
+
+/* fx */
+function toast(t,undoId){const e=$('#toast');e.innerHTML=`<span>${esc(t)}</span>${undoId?`<button data-undo="${esc(undoId)}">とりけす</button>`:''}`;e.classList.toggle('act',!!undoId);e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on','act'),undoId?7000:2400)}
+const todayKey=()=>dkey(Date.now());
+const doneToday=c=>store.entries.some(e=>e.kid===state.kid&&e.type==='pt'&&dkey(e.ts)===todayKey()&&(e.choreId?e.choreId===c.id:e.name===c.name));
+function praise(t){const p=$('#praise');p.textContent=t;p.classList.remove('on');void p.offsetWidth;p.classList.add('on')}
+function wiggle(){const p=$('#pig');if(!p)return;p.classList.remove('wiggle');void p.getBoundingClientRect();p.classList.add('wiggle');setTimeout(()=>p.classList.remove('wiggle'),700)}
+function flyCoins(vals,dir){
+ const pig=$('#pig');if(!pig||RM){wiggle();return}
+ pig.scrollIntoView({block:'center',behavior:'smooth'});
+ setTimeout(()=>{
+ const r=pig.getBoundingClientRect(),sx=r.left+r.width*.52-27,sy=r.top+r.height*.2-27;
+ vals.slice(0,10).forEach((v,i)=>{
+  const el=document.createElement('div');el.className='fly';el.innerHTML=coin(v);if(v===1000)el.style.width='80px';$('#fx').append(el);
+  const ox=(Math.random()-.5)*220;
+  const kf=dir==='in'?[{transform:`translate(${sx+ox}px,${sy-240}px) rotate(-30deg)`,opacity:0},{transform:`translate(${sx+ox*.3}px,${sy-90}px) rotate(20deg)`,opacity:1,offset:.5},{transform:`translate(${sx}px,${sy}px) scale(.5)`,opacity:.9,offset:.9},{transform:`translate(${sx}px,${sy+20}px) scale(.3)`,opacity:0}]
+   :[{transform:`translate(${sx}px,${sy+10}px) scale(.4)`,opacity:0},{transform:`translate(${sx+ox*.4}px,${sy-110}px) scale(1) rotate(-20deg)`,opacity:1,offset:.4},{transform:`translate(${sx+ox+180}px,${sy-60}px) rotate(60deg)`,opacity:0}];
+  const a=el.animate(kf,{duration:900,delay:i*130,easing:'cubic-bezier(.3,.6,.4,1)',fill:'both'});
+  a.onfinish=()=>el.remove();
+  setTimeout(()=>{dir==='in'?sCoin():sOut();if(dir==='in')wiggle()},i*130+(dir==='in'?800:300));
+ });},350);
+}
+function burst(x,y,n=16){
+ if(RM)return;
+ for(let i=0;i<n;i++){const el=document.createElement('div');el.className='fly';el.style.width=(22+Math.random()*26)+'px';el.innerHTML=starSm;$('#fx').append(el);
+  const a=i/n*Math.PI*2,d=110+Math.random()*140;
+  el.animate([{transform:`translate(${x}px,${y}px) scale(.2)`,opacity:1},{transform:`translate(${x+Math.cos(a)*d}px,${y+Math.sin(a)*d}px) rotate(${Math.random()*360}deg) scale(1)`,opacity:1,offset:.7},{transform:`translate(${x+Math.cos(a)*d}px,${y+Math.sin(a)*d+60}px) scale(.6)`,opacity:0}],{duration:1200,easing:'cubic-bezier(.2,.8,.4,1)',fill:'both'}).onfinish=()=>el.remove()}
+}
+function countUp(el,from,to){
+ if(RM||from===to){el.textContent=fmt(to);return}
+ const t0=performance.now(),D=900;
+ const step=t=>{const p=Math.min(1,(t-t0)/D),v=from+(to-from)*(1-(1-p)**3);el.textContent=fmt(v);if(p<1)requestAnimationFrame(step)};requestAnimationFrame(step);
+}
+
+/* render */
+function renderKids(){
+ const k=store.kids;
+ $('#kids').innerHTML=k.map(x=>`<button class="kid" data-kid="${esc(x.id)}" aria-pressed="${x.id===state.kid}">${face(x.animal,x.color)}<span>${esc(x.name)}</span></button>`).join('');
+}
+function render(){
+ $('#mute').textContent=state.muted?'おと：オフ':'おと：オン';
+ $('#adultBtn').textContent=state.parent?'おとなメニュー':'おとな';
+ if(!store.ready){$('#app').innerHTML=store.err?`<div class="card loading">${PIG}<p>つながらないよ。<br>あとで もう一ど ひらいてね</p></div>`:`<div class="loading">${PIG.replace('id="pig"','')}<p>よみこみちゅう…</p></div>`;return}
+ if(!store.kids.find(k=>k.id===state.kid))state.kid=store.kids[0]?.id||null;
+ renderKids();
+ if(!state.kid){$('#app').innerHTML=`<div class="card welcome">${PIG.replace('id="pig"','')}<h2>ようこそ！</h2><p>おとなの 人に 名前を<br>とうろく してもらおう</p><button class="go a-in" style="background:var(--green);max-width:360px;margin:16px auto 0" data-act="adult">おとなメニューを ひらく</button></div>`;return}
+ const {bal,pts}=sums(state.kid);
+ const now=new Date(),mine=store.entries.filter(e=>e.kid===state.kid);
+ const sm=new Date(now.getFullYear(),now.getMonth()+state.mo,1),isNow=state.mo===0,mLab=(sm.getFullYear()!==now.getFullYear()?sm.getFullYear()+'年 ':'')+(sm.getMonth()+1)+'月';
+ const first=mine.reduce((m,e)=>Math.min(m,e.ts),Date.now()),fd=new Date(first),minMo=(fd.getFullYear()-now.getFullYear())*12+fd.getMonth()-now.getMonth();
+ if(state.mo<minMo)state.mo=minMo;
+ const inSel=e=>{const d=new Date(e.ts);return d.getFullYear()===sm.getFullYear()&&d.getMonth()===sm.getMonth()};
+ const month=mine.filter(inSel);
+ let mIn=0,mOut=0,mPt=0;const byCat={};
+ for(const e of month){if(e.type==='in'&&e.cat!=='start')mIn+=+e.amount||0;if(e.type==='out'){mOut+=+e.amount||0;byCat[e.cat]=(byCat[e.cat]||0)+(+e.amount||0)}if(e.type==='pt')mPt+=eYen(e)}
+ const mMax=Math.max(mIn,mOut,mPt,1),cats=Object.entries(byCat).sort((a,b)=>b[1]-a[1]),cMax=Math.max(1,...cats.map(c=>c[1]));
+ const hist=month.slice().sort((a,b)=>b.ts-a.ts);
+ let lastDay='',hh='';
+ for(const e of hist.slice(0,state.histN)){
+  const dl=dlabel(e.ts);if(dl!==lastDay){hh+=`<div class="day">${dl}</div>`;lastDay=dl}
+  let icon,nm,am;
+  if(e.type==='in'){icon=e.cat;nm=e.cat==='start'?'さいしょの お金を 入れた':catLabel(e.cat)+'を もらった';am=`<span class="am num plus">+${fmt(e.amount)}円</span>`}
+  else if(e.type==='out'){icon=e.cat;nm=catLabel(e.cat)+'に つかった';am=`<span class="am num minus">−${fmt(e.amount)}円</span>`}
+  else if(e.type==='pt'){icon=e.icon;nm=e.name||'おてつだい';am=`<span class="am num star"><small>ちょきん</small> +${fmt(eYen(e))}円</span>`}
+  else {icon='kaeru';nm='おてつだいの お金が おさいふに 入った';am=`<span class="am num plus">+${fmt(e.amount)}円</span>`}
+  const open=state.pick===e.id;
+  hh+=`<div class="item${open?' open':''}">${ic(icon)}<span class="nm">${esc(nm)}</span>${am}<button class="fixbtn" data-pick="${esc(e.id)}" aria-expanded="${open}">${open?'とじる':'けす'}</button></div>`;
+  if(open)hh+=`<div class="delask"><span>この きろくを けす？</span><button class="del" data-del="${esc(e.id)}">けす</button><button class="no" data-act="pickNo">やめる</button></div>`;
+ }
+ const jarN=Math.max(0,Math.min(40,Math.ceil(pts/5)));
+ $('#app').innerHTML=`
+ <section class="hero">
+  <div class="card bank"><div class="lab">おさいふ</div>${PIG}<div class="bal num"><span id="bal"></span><small>円</small></div>${mine.some(e=>e.cat==='start')?'':`<button class="startbtn" data-act="start">${ic('start')}さいしょの お金を 入れる</button><p class="hint" style="margin-top:8px">今 もっている お金を 入れてね</p>`}</div>
+  <div class="side">
+   <div class="acts">
+    <button class="act a-in" data-act="in">${ic('kodukai')}もらった</button>
+    <button class="act a-out" data-act="out">${ic('out_etc')}つかった</button>
+    <button class="act a-help" data-act="help">${ic('star')}おてつだい</button>
+   </div>
+   <div class="card pts">
+    <div class="jar"><div class="lid"></div><div class="glass">${coin(10).repeat(jarN)}</div></div>
+    <div>
+     <div style="font-weight:900;color:var(--sub)">おてつだい ちょきん</div>
+     <div class="pnum num"><span id="pts"></span><small>円</small></div>
+     ${pts>=10?`<p class="hint">お金を もらったら おさいふに うつそう</p><button class="movebtn" data-act="move">${ic('kaeru')}おさいふに うつす</button>`:pts>0?`<p class="hint">あと ${fmt(10-pts)}円 たまると おさいふに うつせるよ</p>`:`<p class="hint">おてつだいを すると ここに たまるよ</p>`}
+    </div>
+   </div>
+  </div>
+ </section>
+ <nav class="mnav card" aria-label="月を えらぶ">
+  <button class="mbtn" data-act="moPrev" ${state.mo<=minMo?'disabled':''} aria-label="前の 月">◀ 前の 月</button>
+  <div class="mcur"><span class="num">${mLab}</span>${isNow?'<small>今月</small>':`<button class="mnow" data-act="moNow">今月に もどる</button>`}</div>
+  <button class="mbtn" data-act="moNext" ${isNow?'disabled':''} aria-label="つぎの 月">つぎの 月 ▶</button>
+ </nav>
+ <section class="two">
+  <div class="card"><h2>${mLab}の まとめ</h2>
+   <div class="bars">
+    <div class="bar"><span>${ic('kodukai')}もらった</span><span class="t"><i style="width:${mIn/mMax*100}%;background:var(--green)"></i></span><span class="num plus">${fmt(mIn)}円</span></div>
+    <div class="bar"><span>${ic('out_etc')}つかった</span><span class="t"><i style="width:${mOut/mMax*100}%;background:var(--red)"></i></span><span class="num minus">${fmt(mOut)}円</span></div>
+    <div class="bar"><span>${ic('star')}おてつだい</span><span class="t"><i style="width:${mPt/mMax*100}%;background:var(--sun)"></i></span><span class="num star">${fmt(mPt)}円</span></div>
+   </div>
+  </div>
+  <div class="card"><h2>何に つかった？</h2>
+   ${cats.length?`<div class="bars">${cats.map(([k,v])=>`<div class="bar"><span>${ic(k)}${esc(catLabel(k))}</span><span class="t"><i style="width:${v/cMax*100}%;background:var(--pink)"></i></span><span class="num">${fmt(v)}円</span></div>`).join('')}</div>`:`<p class="empty">${isNow?'今月は まだ':mLab+'は'} つかってないよ</p>`}
+  </div>
+ </section>
+ <section class="card"><h2>${mLab}の きろく</h2>
+  ${hh||`<p class="empty">${isNow?'今月は まだ きろくが ないよ。<br>上の ボタンから はじめよう！':mLab+'の きろくは ないよ'}</p>`}
+  ${hist.length>state.histN?`<button class="more" data-act="more">もっと 見る</button>`:''}
+  ${MODE==='local'?`<p class="foot">この たんまつだけに ほぞん しています</p>`:''}
+ </section>`;
+ const k=state.kid,prev=shown[k];
+ countUp($('#bal'),prev?prev.bal:bal,bal);countUp($('#pts'),prev?prev.pts:pts,pts);
+ shown[k]={bal,pts};
+}
+
+/* sheets */
+function openSheet(s){state.sheet=s;renderSheet();$('#ov').hidden=false}
+function closeSheet(){state.sheet=null;$('#ov').hidden=true;$('#sh').innerHTML=''}
+const padTotal=s=>s.mode==='num'?Math.max(0,Math.floor(+s.manual)||0):s.coins.reduce((a,b)=>a+b,0);
+function renderSheet(){
+ const s=state.sheet,sh=$('#sh');if(!s)return;if(s.mode==null)s.mode='coin';if(s.manual==null)s.manual='';
+ if(s.kind==='in'||s.kind==='out'||s.kind==='start'){
+  const cats=s.kind==='in'?IN_CATS:OUT_CATS,st=s.kind==='start';
+  sh.innerHTML=`<button class="x" data-act="close" aria-label="とじる">×</button>
+  <h2>${st?'さいしょの お金':s.kind==='in'?'お金を もらった！':'お金を つかった'}</h2>
+  ${st?`<div class="mv">${ic('start')}<span class="arw">→</span>${PIG.replace('id="pig"','')}</div><p class="q" style="text-align:center">今 おさいふに いくら ある？<br><small style="font-size:16px;color:var(--sub)">お金を かぞえて 入れてみよう</small></p>`:`<p class="q">${s.kind==='in'?'何で もらった？':'何に つかった？'}</p>
+  <div class="cats">${cats.map(([k,l])=>`<button class="cat" data-cat="${k}" aria-pressed="${s.cat===k}">${ic(k)}${l}</button>`).join('')}</div>`}
+  <p class="q">いくら？</p>
+  <div class="modes">
+   <button class="mode" data-mode="coin" aria-pressed="${s.mode==='coin'}">${coin(100)}お金の えで 入れる</button>
+   <button class="mode" data-mode="num" aria-pressed="${s.mode==='num'}"><span class="k123">123</span>すうじで 入れる</button>
+  </div>
+  <div class="total num"><span id="padT">0</span><small>円</small></div>
+  ${s.mode==='coin'?`<div class="tray" id="tray"></div>
+  <div class="coins">${COIN_VALUES.map(v=>`<button class="coin ${v===1000?'billb':''}" data-coin="${v}" aria-label="${v}円">${coin(v)}</button>`).join('')}</div>
+  <div class="row"><button class="sbtn" data-act="undo">ひとつ もどす</button><button class="sbtn" data-act="zero">0に する</button></div>`
+  :`<div class="keys">${[1,2,3,4,5,6,7,8,9].map(n=>`<button class="key" data-key="${n}">${n}</button>`).join('')}<button class="key fn" data-key="c">ぜんぶ けす</button><button class="key" data-key="0">0</button><button class="key fn" data-key="bs">ひとつ けす</button></div>`}
+  <p class="warn" id="warn"></p>
+  <button class="go" id="go" style="background:${s.kind==='out'?'var(--red)':'var(--green)'}" data-act="save">${st?'これで けってい！':'きろく する！'}</button>`;
+  updPad();
+ }else if(s.kind==='move'){
+  const c=sums(state.kid).pts,mx=Math.floor(c/10)*10;if(s.amt==null)s.amt=Math.min(10,mx);s.amt=Math.max(Math.min(10,mx),Math.min(s.amt,mx));
+  sh.innerHTML=`<button class="x" data-act="close" aria-label="とじる">×</button>
+  <h2>おさいふに うつす</h2>
+  <div class="mv">${coin(10)}<span class="arw">→</span>${PIG.replace('id="pig"','')}</div>
+  <p class="hint" style="text-align:center">ちょきんは <span class="num">${fmt(c)}円</span>。10円ずつ えらべるよ</p>
+  <p class="q" style="text-align:center">いくら うつす？</p>
+  <div class="stepper"><button class="key" data-act="amtDn" ${s.amt<=10?'disabled':''} aria-label="10円 へらす">−10</button><div class="total num"><span>${fmt(s.amt)}</span><small>円</small></div><button class="key" data-act="amtUp" ${s.amt>=mx?'disabled':''} aria-label="10円 ふやす">＋10</button></div>
+  <div class="row"><button class="sbtn" data-act="amtMin">10円</button>${mx>=100?'<button class="sbtn" data-act="amt100">100円</button>':''}<button class="sbtn" data-act="amtMax">ぜんぶ（${fmt(mx)}円）</button></div>
+  <p class="hint" style="text-align:center;margin-top:12px">おとなの 人から ${fmt(s.amt)}円 もらったかな？</p>
+  <button class="go" style="background:var(--green)" data-act="moveYes" ${s.amt>=10?'':'disabled'}>もらった！ うつす</button>
+  <button class="go" style="background:var(--soft);color:var(--ink);box-shadow:none;font-size:20px;padding:12px" data-act="close">まだ もらってない</button>`;
+ }else if(s.kind==='help'){
+  const list=chores(),sel=list.find(c=>c.id===s.chore&&!doneToday(c)),allDone=list.every(doneToday);
+  sh.innerHTML=`<button class="x" data-act="close" aria-label="とじる">×</button>
+  <h2>どの おてつだいを した？</h2>
+  ${allDone?`<div class="alldone">${ic('hana')}今日の おてつだいは ぜんぶ できたね！<br>また あした がんばろう！</div>`:`<p class="hint" style="margin-bottom:10px">おてつだいは 1日 1かいずつ だよ</p>`}
+  <div class="chores">${list.map(c=>doneToday(c)?`<button class="chore" disabled>${ic(c.icon)}<span class="stamp">できた！</span><span>${esc(c.name)}</span><span class="tmr">また あした がんばろう</span></button>`:`<button class="chore" data-chore="${esc(c.id)}" aria-pressed="${c.id===s.chore}">${ic(c.icon)}<span>${esc(c.name)}</span><span class="pp">${fmt(cYen(c))}円</span></button>`).join('')}</div>
+  ${sel?`<div class="ask"><p>「${esc(sel.name)}」 できた？</p><button class="go" style="background:#ffa726" data-act="did">できた！ +${fmt(cYen(sel))}円</button></div>`:''}`;
+ }else if(s.kind==='gate'){
+  sh.innerHTML=`<button class="x" data-act="close" aria-label="とじる">×</button><h2>おとなの 人へ</h2><p>おとなメニューを ひらくには、こたえを 入れてください。</p><p class="q num" style="font-size:34px">${s.a} × ${s.b} = ?</p><form id="gateF" class="row" style="justify-content:flex-start"><input id="gateIn" type="number" inputmode="numeric" style="width:9em" autocomplete="off"><button class="pbtn">ひらく</button></form><p class="warn" id="warn"></p>`;
+  setTimeout(()=>$('#gateIn')?.focus(),50);
+ }else if(s.kind==='parent')renderParent();
+}
+function updPad(){
+ const s=state.sheet;if(!s)return;const t=padTotal(s);
+ $('#padT').textContent=fmt(t);
+ const tr=$('#tray');if(tr)tr.innerHTML=s.coins.slice(-16).map(coin).join('');
+ let w='';if(s.kind==='out'){const {bal}=sums(state.kid);if(t>bal)w=`お金が 足りないよ（今は ${fmt(bal)}円）`}
+ $('#warn').textContent=w;$('#go').disabled=!t||!!w;
+}
+function renderParent(){
+ const s=state.sheet,st=store.settings;
+ $('#sh').innerHTML=`<button class="x" data-act="close" aria-label="とじる">×</button><div class="pa">
+ <h2>おとなメニュー</h2>
+ <h3>こども</h3>
+ ${store.kids.map(k=>`<div class="prow">${face(k.animal,k.color)}<span class="grow" style="font-weight:900">${esc(k.name)}</span>${s.confirmKid===k.id?`<span>本当に けす？</span><button class="pbtn red" data-act="kidDelYes" data-id="${esc(k.id)}">けす</button><button class="pbtn" data-act="kidDelNo">やめる</button>`:`<button class="pbtn red" data-act="kidDel" data-id="${esc(k.id)}">けす</button>`}</div>`).join('')||'<p class="note">まだ いません。下から ついかしてください。</p>'}
+ <div class="prow" style="display:grid;gap:10px">
+  <input id="pName" placeholder="名前（れい：はなちゃん）" maxlength="12">
+  <div class="pick">${ANIMALS.map(([a,l])=>`<button data-animal="${a}" aria-pressed="${s.animal===a}" aria-label="${l}">${face(a,s.color)}</button>`).join('')}</div>
+  <div class="pick">${COLORS.map(c=>`<button data-color="${c}" aria-pressed="${s.color===c}" aria-label="いろ"><span class="sw" style="background:${c}"></span></button>`).join('')}</div>
+  <button class="pbtn" data-act="kidAdd">こどもを ついか</button>
+ </div>
+ <h3>おてつだい</h3>
+ ${chores().map(c=>`<div class="prow" data-crow="${esc(c.id)}"><select aria-label="え" data-f="icon">${CHORE_ICONS.map(i=>`<option value="${i}" ${i===c.icon?'selected':''}>${({sara:'おさら',fuku:'ふく',katazuke:'つみき',kutsu:'くつ',gomi:'ごみばこ',furo:'おふろ',hana:'おはな',star:'ほし'})[i]}</option>`).join('')}</select>${ic(c.icon)}<input class="grow" data-f="name" value="${esc(c.name)}" maxlength="16" aria-label="名前"><input data-f="pts" type="number" min="1" max="9999" value="${cYen(c)}" style="width:5.5em" aria-label="円">円<button class="pbtn" data-act="choreSave" data-id="${esc(c.id)}">ほぞん</button><button class="pbtn red" data-act="choreDel" data-id="${esc(c.id)}">けす</button></div>`).join('')}
+ <button class="pbtn" data-act="choreAdd">おてつだいを ついか</button>
+ <h3>おてつだい ちょきんを わたす</h3>
+ <p class="note">げんきんを まとめて わたしたら、ここで「わたした」を おしてください。その分が ちょきんから おさいふに うつります。</p>
+ ${store.kids.map(k=>{const c=sums(k.id).pts;return `<div class="prow">${face(k.animal,k.color)}<span class="grow"><b>${esc(k.name)}</b><br>ちょきん <b class="num">${fmt(c)}円</b></span>${c>=10?`<input type="number" min="10" step="10" max="${Math.floor(c/10)*10}" value="${Math.floor(c/10)*10}" style="width:6em" aria-label="わたす 金額" data-payin="${esc(k.id)}">円<button class="pbtn" data-act="pay" data-id="${esc(k.id)}">わたした</button>`:'<span class="note">10円 たまったら わたせます</span>'}</div>`}).join('')}
+ ${MODE==='local'?`<h3>きろくの ひかえ</h3>
+ <p class="note">記録は この端末の中だけに あります。ときどき「書き出す」で ひかえを 残してください。</p>
+ ${s.imp?`<div class="prow"><span class="grow">こども ${s.imp.n.kids}人・きろく ${s.imp.n.entries}件・おてつだい ${s.imp.n.chores}件を 読み込みます。<b>今の 記録は すべて 置きかわります。</b></span><button class="pbtn red" data-act="impYes">置きかえる</button><button class="pbtn" data-act="impNo">やめる</button></div>`:`<div class="prow"><button class="pbtn" data-act="expo">書き出す</button><button class="pbtn" data-act="impPick">読み込む</button><input type="file" id="impF" accept=".json,application/json" hidden></div>`}`:''}
+ <button class="go" style="background:var(--sky);margin-top:22px" data-act="parentEnd">おとなメニューを おわる</button>
+ <p class="note">${MODE==='db'?'データは このアプリに ほぞんされ、ほかの たんまつからも 見られます。':'この たんまつの ブラウザだけに ほぞん しています。'}</p></div>`;
+}
+
+/* backup */
+async function exportData(){
+ const d=new Date(),p=n=>String(n).padStart(2,'0'),name=`${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}_kodomo-kakeibo.json`;
+ const {kids,entries,chores,settings}=store._l;
+ const f=new File([JSON.stringify({app:LK,kids,entries,chores,settings},null,1)],name,{type:'application/json'});
+ if(navigator.maxTouchPoints>1&&navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f]});return}catch(e){if(e.name==='AbortError')return}}
+ const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),10000);
+}
+function parseData(t){
+ const j=JSON.parse(t);if(j?.app!==LK)throw 0;
+ const out={settings:j.settings&&typeof j.settings==='object'?j.settings:{}},n={};
+ for(const c of ['kids','entries','chores']){
+  if(!j[c]||typeof j[c]!=='object')throw 0;
+  const rows=Object.values(j[c]).filter(x=>x&&typeof x==='object'&&typeof x.id==='string'&&(c!=='entries'||Number.isFinite(x.ts)));
+  out[c]=Object.fromEntries(rows.map(x=>[x.id,x]));n[c]=rows.length}
+ return {data:out,n};
+}
+document.addEventListener('change',async e=>{
+ if(e.target.id!=='impF')return;const f=e.target.files[0];if(!f)return;
+ try{state.sheet.imp=parseData(await f.text());keepName(renderParent)}catch{toast('このファイルは 読み込めません')}
+});
+
+/* actions */
+async function saveEntry(){
+ const s=state.sheet,t=padTotal(s);if(!t)return;
+ const vals=s.mode==='num'?toCoins(t):s.coins.slice();
+ const e={id:uid(),kid:state.kid,type:s.kind==='start'?'in':s.kind,cat:s.kind==='start'?'start':s.cat,amount:t,ts:Date.now()};
+ closeSheet();
+ flyCoins(vals,s.kind==='out'?'out':'in');
+ if(s.kind!=='out')setTimeout(()=>praise(s.kind==='start'?'じゅんび できたね！':'やったね！'),900);
+ try{await put('entries',e);setTimeout(()=>toast(s.kind==='in'?'きろく したよ':'きろく したよ',e.id),1200)}catch{}
+}
+function toCoins(t){const out=[];for(const v of [1000,500,100,50,10,5,1]){while(t>=v&&out.length<10){out.push(v);t-=v}}return out.length?out:[1]}
+async function moveChokin(){
+ const c=Math.min(state.sheet?.amt||0,Math.floor(sums(state.kid).pts/10)*10);if(c<10){closeSheet();return}
+ closeSheet();
+ const j=$('.jar');if(j){const r=j.getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height/2,10)}
+ setTimeout(()=>flyCoins(toCoins(c),'in'),300);
+ setTimeout(()=>praise('おさいふに 入ったよ！'),1100);
+ const id=uid();
+ try{await put('entries',{id,kid:state.kid,type:'pay',amount:c,ts:Date.now()});setTimeout(()=>toast(`${fmt(c)}円 うつしたよ`,id),1800)}catch{}
+}
+async function didChore(){
+ const s=state.sheet,c=chores().find(x=>x.id===s.chore);if(!c||doneToday(c))return;
+ closeSheet();
+ burst(innerWidth/2,innerHeight*.42,18);sStar();
+ praise(['すごい！','ありがとう！','えらいね！','たすかったよ！'][Math.floor(Math.random()*4)]);
+ if(doneToday(c))return;
+ const id=uid();
+ try{await put('entries',{id,kid:state.kid,type:'pt',choreId:c.id,name:c.name,icon:c.icon,yen:cYen(c),ts:Date.now()});setTimeout(()=>toast(`ちょきんに ${fmt(cYen(c))}円 入ったよ。また あしたも がんばろうね`,id),1700)}catch{}
+}
+
+document.addEventListener('click',async ev=>{
+ const b=ev.target.closest('button');if(!b)return;
+ const a=b.dataset.act;
+ if(b.dataset.kid){state.kid=b.dataset.kid;try{localStorage.setItem('kk-kid',state.kid)}catch{}sTap();state.histN=20;state.mo=0;render();return}
+ if(b.id==='mute'){state.muted=!state.muted;try{localStorage.setItem('kk-mute',state.muted?'1':'0')}catch{}render();if(!state.muted)sTap();return}
+ if(b.id==='adultBtn'||a==='adult'){state.parent?openSheet({kind:'parent',animal:'kuma',color:COLORS[0]}):openSheet({kind:'gate',a:3+Math.floor(Math.random()*7),b:3+Math.floor(Math.random()*7)});return}
+ if(b.dataset.cat){state.sheet.cat=b.dataset.cat;sTap();document.querySelectorAll('.cat').forEach(x=>x.setAttribute('aria-pressed',x===b));return}
+ if(b.dataset.coin){state.sheet.coins.push(+b.dataset.coin);sCoin();updPad();return}
+ if(b.dataset.mode){state.sheet.mode=b.dataset.mode;sTap();renderSheet();return}
+ if(b.dataset.key){const s=state.sheet,k=b.dataset.key;if(k==='c')s.manual='';else if(k==='bs')s.manual=s.manual.slice(0,-1);else if(s.manual.length<6)s.manual=(s.manual+k).replace(/^0+(?=\d)/,'');sTap();updPad();return}
+ if(b.dataset.chore){state.sheet.chore=b.dataset.chore;sTap();renderSheet();$('.ask')?.scrollIntoView({block:'nearest',behavior:'smooth'});return}
+ if(b.dataset.animal){state.sheet.animal=b.dataset.animal;keepName(renderParent);return}
+ if(b.dataset.color){state.sheet.color=b.dataset.color;keepName(renderParent);return}
+ if(b.dataset.pick){state.pick=state.pick===b.dataset.pick?null:b.dataset.pick;sTap();render();return}
+ if(b.dataset.del){state.pick=null;sOut();await del('entries',b.dataset.del);toast('けしたよ');return}
+ if(b.dataset.undo){$('#toast').classList.remove('on','act');await del('entries',b.dataset.undo);toast('とりけしたよ');return}
+ const s=state.sheet;
+ switch(a){
+  case 'close':closeSheet();break;
+  case 'in':openSheet({kind:'in',cat:'kodukai',coins:[],manual:'',mode:'coin'});sTap();break;
+  case 'out':openSheet({kind:'out',cat:'okashi',coins:[],manual:'',mode:'coin'});sTap();break;
+  case 'help':openSheet({kind:'help',chore:null});sTap();break;
+  case 'more':state.histN+=30;render();break;
+  case 'moPrev':state.mo--;state.histN=20;state.pick=null;sTap();render();break;
+  case 'moNext':state.mo=Math.min(0,state.mo+1);state.histN=20;state.pick=null;sTap();render();break;
+  case 'moNow':state.mo=0;state.histN=20;state.pick=null;sTap();render();break;
+  case 'undo':s.coins.pop();sTap();updPad();break;
+  case 'zero':s.coins=[];sTap();updPad();break;
+  case 'move':openSheet({kind:'move'});sTap();break;
+  case 'start':openSheet({kind:'start',coins:[],manual:'',mode:'coin'});sTap();break;
+  case 'moveYes':moveChokin();break;
+  case 'amtUp':s.amt+=10;sTap();renderSheet();break;
+  case 'amtDn':s.amt-=10;sTap();renderSheet();break;
+  case 'amtMin':s.amt=10;sTap();renderSheet();break;
+  case 'amt100':s.amt=100;sTap();renderSheet();break;
+  case 'amtMax':s.amt=1e9;sTap();renderSheet();break;
+  case 'save':saveEntry();break;
+  case 'did':didChore();break;
+  case 'pickNo':state.pick=null;render();break;
+  case 'kidAdd':{const n=$('#pName').value.trim();if(!n){$('#pName').focus();toast('名前を 入れてね');break}
+   await put('kids',{id:uid(),name:n,animal:s.animal,color:s.color,order:Date.now()});if(!state.kid)state.kid=null;renderParent();toast(n+' を ついか しました');break}
+  case 'kidDel':s.confirmKid=b.dataset.id;keepName(renderParent);break;
+  case 'kidDelNo':s.confirmKid=null;keepName(renderParent);break;
+  case 'kidDelYes':await del('kids',b.dataset.id);s.confirmKid=null;renderParent();break;
+  case 'choreSave':{const row=b.closest('.prow'),g=f=>row.querySelector(`[data-f=${f}]`).value;await materializeChores();
+   const old=chores().find(c=>c.id===b.dataset.id)||{};const {pts:_p,...rest}=old;await put('chores',{...rest,id:b.dataset.id,icon:g('icon'),name:g('name').trim()||'おてつだい',yen:Math.max(1,Math.min(9999,Math.floor(+g('pts'))||5))});renderParent();toast('ほぞん しました');break}
+  case 'choreDel':await materializeChores();await del('chores',b.dataset.id);renderParent();break;
+  case 'choreAdd':await materializeChores();await put('chores',{id:uid(),name:'あたらしい おてつだい',icon:'star',yen:5,order:Date.now()});renderParent();break;
+  case 'pay':{const id=b.dataset.id,k=store.kids.find(x=>x.id===id),max=sums(id).pts,inp=document.querySelector(`[data-payin="${CSS.escape(id)}"]`),v=Math.floor(+inp?.value||0);
+   if(v<10||v>max||v%10){toast(`10円 単位で、${fmt(Math.floor(max/10)*10)}円までで 入れてください`);break}
+   await put('entries',{id:uid(),kid:id,type:'pay',amount:v,ts:Date.now()});renderParent();setTimeout(()=>{if(state.sheet?.kind==='parent')keepName(renderParent)},700);toast(`${k?.name||''}の おさいふに ${fmt(v)}円 うつしました`);break}
+  case 'expo':exportData();break;
+  case 'impPick':$('#impF').click();break;
+  case 'impNo':s.imp=null;keepName(renderParent);break;
+  case 'impYes':store._l=s.imp.data;s.imp=null;state.kid=null;state.mo=0;for(const k in shown)delete shown[k];toast('読み込みました');saveLocal();syncLocal();render();renderParent();break;
+  case 'parentEnd':state.parent=false;closeSheet();render();break;
+ }
+});
+function keepName(fn){const v=$('#pName')?.value;fn();if(v!=null&&$('#pName'))$('#pName').value=v}
+document.addEventListener('input',e=>{
+ if(e.target.dataset.f==='icon'){const r=e.target.closest('.prow');r.querySelector('svg').outerHTML=ic(e.target.value)}});
+document.addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='gateF'){const s=state.sheet;if(+$('#gateIn').value===s.a*s.b){state.parent=true;openSheet({kind:'parent',animal:'kuma',color:COLORS[0]});render()}else{$('#warn').textContent='ちがいます';$('#gateIn').value=''}}});
+$('#ov').addEventListener('click',e=>{if(e.target.id==='ov')closeSheet()});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&state.sheet)closeSheet()});
+
+/* boot */
+async function start(d){
+ if(d&&d.kid)state.kid=d.kid;
+ render();
+ if(d&&d.sheet&&['in','out','help','start'].includes(d.sheet.kind))state._resume=d.sheet;
+ let db=null;
+ try{const u=window.claude?.use;db=u?await Promise.race([u('db'),new Promise(r=>setTimeout(()=>r(null),10000))]):null}catch{db=null}
+ if(db){DB=db;MODE='db';subscribe()}else{MODE='local';loadLocal();render()}
+ const wait=setInterval(()=>{if(store.ready){clearInterval(wait);if(state._resume&&state.kid){openSheet(state._resume)}state._resume=null}},300);
+}
+const H=window.claude?.hot;
+H?.snapshot?.(()=>({kid:state.kid,sheet:state.sheet&&['in','out','help','start'].includes(state.sheet.kind)?state.sheet:null}));
+H?.ready?H.ready(start):start(H?.data??{});
+}
+</script>
+</body>
+</html>
